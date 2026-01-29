@@ -1,0 +1,24 @@
+[project]
+name = "llm-judge-backend"
+version = "0.1.0"
+description = "LLM-based evaluation platform for Q&A pairs"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "python-multipart>=0.0.20",
+    "openai>=1.60.0",
+    "anthropic>=0.45.0",
+    "google-genai>=1.0.0",
+    "tenacity>=9.0.0",
+    "pymupdf4llm>=0.0.17",
+    "pymupdf>=1.25.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.28.0",
+]
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
