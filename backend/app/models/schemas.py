@@ -84,3 +84,41 @@ class EvaluationRequest(BaseModel):
         if abs(total - 100) > 0.01:
             raise ValueError(f"Criteria weights must sum to 100, got {total}")
         return v
+
+
+class JudgeModel(BaseModel):
+    id: str
+    name: str
+    provider: str
+    description: str
+    context_window: int
+    cost_per_1k_tokens: dict[str, float]
+
+
+class ModelsResponse(BaseModel):
+    models: list[JudgeModel]
+
+
+class CreateTemplateRequest(BaseModel):
+    name: str
+    domain: str
+    description: str = ""
+    criteria: list[Criterion]
+
+
+class TemplateResponse(BaseModel):
+    id: str
+    name: str
+    domain: str
+    description: str
+    criteria: list[Criterion]
+    created_at: str
+    updated_at: str
+
+
+class TemplateListResponse(BaseModel):
+    templates: list[TemplateResponse]
+
+
+class ErrorResponse(BaseModel):
+    detail: str
