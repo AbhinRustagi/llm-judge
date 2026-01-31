@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import health
+from app.routers import evaluate, health
 
 app = FastAPI(title="LLM Judge", version="0.1.0")
 
@@ -16,6 +16,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(evaluate.router)
 
 
 @app.exception_handler(ValueError)
