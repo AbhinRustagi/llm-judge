@@ -3,10 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
+from app.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
 from app.routers import evaluate, health, templates
 
 app = FastAPI(title="LLM Judge", version="0.1.0")
 
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins.split(","),
