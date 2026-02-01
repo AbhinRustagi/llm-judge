@@ -111,7 +111,7 @@ class TemplateResponse(BaseModel):
     name: str
     domain: str
     description: str
-    criteria: list[Criterion]
+    criteria: list[dict | Criterion]
     created_at: str
     updated_at: str
 
