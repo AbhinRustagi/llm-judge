@@ -29,7 +29,7 @@ async def evaluate_qa_pairs(
 
     evaluations: list[QAEvaluation] = []
     for idx, result in enumerate(results):
-        if isinstance(result, Exception):
+        if isinstance(result, BaseException):
             evaluations.append(_failed_evaluation(qa_pairs[idx], str(result)))
         else:
             evaluations.append(result)
