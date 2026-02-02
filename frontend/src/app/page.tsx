@@ -37,16 +37,14 @@ export default function Home() {
   }
 
   function canAdvance(): boolean {
-    switch (step) {
-      case "domain": return domain !== null;
-      case "upload": return file !== null;
-      case "criteria": {
-        const sum = criteria.reduce((s, c) => s + c.weight, 0);
-        return criteria.length > 0 && Math.abs(sum - 100) < 0.01;
-      }
-      case "model": return selectedModel !== null;
-      default: return false;
+    if (step === "domain") return domain !== null;
+    if (step === "upload") return file !== null;
+    if (step === "criteria") {
+      const sum = criteria.reduce((s, c) => s + c.weight, 0);
+      return criteria.length > 0 && Math.abs(sum - 100) < 0.01;
     }
+    if (step === "model") return selectedModel !== null;
+    return false;
   }
 
   function next() {
@@ -70,16 +68,11 @@ export default function Home() {
 
     try {
       const response = await submitEvaluation(
-        file,
-        criteria,
-        selectedModel,
-        threshold,
-        domain,
-        true,
+        file, criteria, selectedModel, threshold, domain, true,
       );
       setResults(response);
       setStep("results");
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Evaluation failed");
       setStep("model");
     }
@@ -96,13 +89,53 @@ export default function Home() {
     setError(null);
   }
 
+  function renderStep() {
+    if (step === "domain") {
+      return <DomainSelect selected={domain} onSelect={handleDomainSelect} />;
+    }
+    if (step === "upload") {
+      return <FileUploadStep file={file} onFileSelect={setFile} onClear={() => setFile(null)} />;
+    }
+    if (step === "criteria" && domain) {
+      return (
+        <CriteriaConfig
+          domain={domain}
+          criteria={criteria}
+          onChange={setCriteria}
+          threshold={threshold}
+          onThresholdChange={setThreshold}
+        />
+      );
+    }
+    if (step === "model") {
+      return <ModelSelect selected={selectedModel} onSelect={setSelectedModel} />;
+    }
+    if (step === "evaluating") {
+      return <EvaluationProgress modelName={selectedModel || ""} />;
+    }
+    if (step === "results" && results) {
+      return (
+        <div className="space-y-6">
+          <ResultsSummary summary={results.summary} />
+          <SafetyWarnings warnings={results.safety_warnings} />
+          <div className="space-y-3">
+            {results.evaluations.map((ev) => (
+              <QAEvaluationCard key={ev.qa_id} evaluation={ev} />
+            ))}
+          </div>
+        </div>
+      );
+    }
+    return null;
+  }
+
   return (
     <main className="min-h-screen bg-base-200">
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
         <div className="text-center">
           <h1 className="text-3xl font-bold">LLM Judge</h1>
           <p className="text-sm text-base-content/50 mt-1">
-            Evaluate Q&A pairs using LLM judges
+            Evaluate Q&amp;A pairs using LLM judges
           </p>
         </div>
 
@@ -110,54 +143,7 @@ export default function Home() {
 
         <div className="card bg-base-100 shadow-sm border border-base-300">
           <div className="card-body">
-            {step === "domain" && (
-              <DomainSelect selected={domain} onSelect={handleDomainSelect} />
-            )}
-
-            {step === "upload" && (
-              <FileUploadStep
-                file={file}
-                onFileSelect={setFile}
-                onClear={() => setFile(null)}
-              />
-            )}
-
-            {step === "criteria" && domain && (
-              <CriteriaConfig
-                domain={domain}
-                criteria={criteria}
-                onChange={setCriteria}
-                threshold={threshold}
-                onThresholdChange={setThreshold}
-              />
-            )}
-
-            {step === "model" && (
-              <ModelSelect
-                selected={selectedModel}
-                onSelect={setSelectedModel}
-              />
-            )}
-
-            {step === "evaluating" && (
-              <EvaluationProgress modelName={selectedModel || ""} />
-            )}
-
-            {step === "results" && results && (
-              <div className="space-y-6">
-                <ResultsSummary summary={results.summary} />
-                <SafetyWarnings warnings={results.safety_warnings} />
-                <div className="space-y-3">
-                  {results.evaluations.map((evaluation) => (
-                    <QAEvaluationCard
-                      key={evaluation.qa_id}
-                      evaluation={evaluation}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
+            {renderStep()}
             {error && (
               <div className="alert alert-error mt-4">
                 <span>{error}</span>
@@ -166,38 +152,24 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Navigation */}
         {step !== "evaluating" && (
           <div className="flex justify-between">
             {step === "results" ? (
-              <>
-                <div />
+              <div className="flex justify-end w-full">
                 <button className="btn btn-primary" onClick={reset}>
                   <RotateCcw size={16} /> New Evaluation
                 </button>
-              </>
+              </div>
             ) : (
               <>
-                <button
-                  className="btn btn-ghost"
-                  onClick={back}
-                  disabled={stepIndex <= 0}
-                >
+                <button className="btn btn-ghost" onClick={back} disabled={stepIndex <= 0}>
                   <ArrowLeft size={16} /> Back
                 </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={next}
-                  disabled={!canAdvance()}
-                >
+                <button className="btn btn-primary" onClick={next} disabled={!canAdvance()}>
                   {step === "model" ? (
-                    <>
-                      <Play size={16} /> Run Evaluation
-                    </>
+                    <><Play size={16} /> Run Evaluation</>
                   ) : (
-                    <>
-                      Next <ArrowRight size={16} />
-                    </>
+                    <>Next <ArrowRight size={16} /></>
                   )}
                 </button>
               </>
