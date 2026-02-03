@@ -137,6 +137,9 @@ export default function Home() {
           <p className="text-sm text-base-content/50 mt-1">
             Evaluate Q&amp;A pairs using LLM judges
           </p>
+          <p className="text-xs text-base-content/30 mt-0.5">
+            Created by Abhin Rustagi
+          </p>
         </div>
 
         <Stepper currentStep={step} />
