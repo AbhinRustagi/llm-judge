@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+__pycache__
+*.pyc
+.env
+.git
+*.md
+.vscode
+.idea
