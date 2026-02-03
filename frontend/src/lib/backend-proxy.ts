@@ -28,18 +28,26 @@ export async function proxyToBackend(
     }
   }
 
-  const backendResponse = await fetch(url, init);
+  try {
+    const backendResponse = await fetch(url, init);
 
-  const responseHeaders = new Headers();
-  for (const [key, value] of backendResponse.headers.entries()) {
-    if (key.toLowerCase() === "transfer-encoding") continue;
-    responseHeaders.set(key, value);
+    const responseHeaders = new Headers();
+    const skipHeaders = new Set(["transfer-encoding", "connection", "content-length"]);
+    for (const [key, value] of backendResponse.headers.entries()) {
+      if (skipHeaders.has(key.toLowerCase())) continue;
+      responseHeaders.set(key, value);
+    }
+
+    const body = await backendResponse.arrayBuffer();
+
+    return new NextResponse(body, {
+      status: backendResponse.status,
+      headers: responseHeaders,
+    });
+  } catch {
+    return NextResponse.json(
+      { detail: "Backend service unavailable" },
+      { status: 502 },
+    );
   }
-
-  const body = await backendResponse.arrayBuffer();
-
-  return new NextResponse(body, {
-    status: backendResponse.status,
-    headers: responseHeaders,
-  });
 }
