@@ -1,0 +1,31 @@
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/gcf-artifacts/llm-judge:$BUILD_ID
+      - -t
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/gcf-artifacts/llm-judge:latest
+      - .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/gcf-artifacts/llm-judge
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        sed "s|IMAGE_URL|australia-southeast1-docker.pkg.dev/$PROJECT_ID/gcf-artifacts/llm-judge:$BUILD_ID|g" \
+          cloudrun.yaml > /tmp/cloudrun-resolved.yaml
+        gcloud run services replace /tmp/cloudrun-resolved.yaml \
+          --region=australia-southeast1
+
+options:
+  logging: CLOUD_LOGGING_ONLY
