@@ -2,7 +2,7 @@
 name = "llm-judge-backend"
 version = "0.1.0"
 description = "LLM-based evaluation platform for Q&A pairs"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn>=0.34.0",
