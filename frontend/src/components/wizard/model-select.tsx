@@ -24,10 +24,9 @@ export default function ModelSelect({ selected, onSelect }: ModelSelectProps) {
       .catch((err) => setError(err.message));
   }, []);
 
-  const providerConfigured = (provider: string): boolean => {
+  const providerConfigured = (): boolean => {
     if (!health) return false;
-    const key = provider.toLowerCase();
-    return health.api_keys_configured[key] ?? false;
+    return health.api_keys_configured["openrouter"] ?? false;
   };
 
   if (error) {
@@ -50,7 +49,7 @@ export default function ModelSelect({ selected, onSelect }: ModelSelectProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {models.map((model) => {
-          const configured = providerConfigured(model.provider);
+          const configured = providerConfigured();
           return (
             <div
               key={model.id}

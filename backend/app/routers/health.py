@@ -14,5 +14,7 @@ async def health_check() -> HealthResponse:
         status="healthy",
         version="0.1.0",
         timestamp=datetime.now(timezone.utc).isoformat(),
-        api_keys_configured=settings.configured_providers,
+        api_keys_configured={
+            "openrouter": bool(settings.openrouter_api_key),
+        },
     )

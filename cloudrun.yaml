@@ -26,25 +26,10 @@ spec:
               value: production
             - name: ALLOWED_ORIGINS
               value: "*"
-            - name: OPENAI_API_KEY
+            - name: OPENROUTER_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: openai-api-key
-                  key: latest
-            - name: ANTHROPIC_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: anthropic-api-key
-                  key: latest
-            - name: GOOGLE_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: google-api-key
-                  key: latest
-            - name: DEEPSEEK_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: deepseek-api-key
+                  name: openrouter-api-key
                   key: latest
           startupProbe:
             httpGet:

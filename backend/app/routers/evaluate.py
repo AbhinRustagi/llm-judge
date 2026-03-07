@@ -13,7 +13,6 @@ from app.models.schemas import (
 )
 from app.services.evaluator import evaluate_qa_pairs
 from app.services.file_parser import parse_uploaded_file
-from app.services.llm_judge import MODEL_PROVIDERS
 from app.services.safety.bias_detector import detect_bias
 from app.services.safety.jailbreak_detector import detect_manipulation
 
@@ -26,7 +25,7 @@ router = APIRouter(prefix="/api", tags=["evaluation"])
 async def evaluate(
     file: UploadFile = File(...),
     criteria: str = Form(...),
-    judge_model: str = Form(default="gpt-4o"),
+    judge_model: str = Form(default="openai/gpt-4o"),
     global_threshold: float = Form(default=85, ge=0, le=100),
     domain: str = Form(default="general"),
     enable_safety_checks: bool = Form(default=True),
@@ -37,12 +36,6 @@ async def evaluate(
         criteria_objects = [Criterion(**c) for c in criteria_raw]
     except (json.JSONDecodeError, Exception) as exc:
         raise HTTPException(status_code=400, detail=f"Invalid criteria: {exc}") from exc
-
-    if judge_model not in MODEL_PROVIDERS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Invalid model. Must be one of: {', '.join(MODEL_PROVIDERS.keys())}",
-        )
 
     qa_pairs = await parse_uploaded_file(file)
 
@@ -96,62 +89,31 @@ async def evaluate(
     return results
 
 
-AVAILABLE_MODELS = [
+AVAILABLE_MODELS: list[JudgeModel] = [
+    # Add OpenRouter model IDs here, e.g.:
     JudgeModel(
-        id="gpt-4o",
-        name="GPT-4o",
-        provider="OpenAI",
-        description="Most advanced OpenAI model with strong reasoning",
-        context_window=128_000,
-        cost_per_1k_tokens={"input": 0.0025, "output": 0.010},
+        id="qwen/qwen3-vl-30b-a3b-thinking",
+        name="Qwen: Qwen3 VL 30B A3B Thinking",
+        provider="OpenRouter",
+        description="Qwen3-VL-30B-A3B-Thinking is a multimodal model that unifies strong text generation with visual understanding for images and videos.",
+        context_window=131072,
+        cost_per_1k_tokens={"input": 0.0, "output": 0.0},
+    ),
+    JudgeModel(                                                                            
+        id="arcee-ai/trinity-large-preview:free",                               
+        name="Arcee AI: Trinity Large Preview",
+        provider="OpenRouter",
+        description="Trinity-Large-Preview is a frontier-scale open-weight language model from Arcee, built as a 400B-parameter sparse Mixture-of-Experts with 13B active parameters per token using 4-of-256 expert routing.",
+        context_window=131000,
+        cost_per_1k_tokens={"input": 0.0, "output": 0.0},
     ),
     JudgeModel(
-        id="gpt-4o-mini",
-        name="GPT-4o Mini",
-        provider="OpenAI",
-        description="Faster and cheaper GPT-4o variant",
-        context_window=128_000,
-        cost_per_1k_tokens={"input": 0.00015, "output": 0.0006},
-    ),
-    JudgeModel(
-        id="claude-sonnet-4-20250514",
-        name="Claude Sonnet 4",
-        provider="Anthropic",
-        description="Anthropic's latest with superior analysis",
-        context_window=200_000,
-        cost_per_1k_tokens={"input": 0.003, "output": 0.015},
-    ),
-    JudgeModel(
-        id="gemini-2.0-flash",
-        name="Gemini 2.0 Flash",
-        provider="Google",
-        description="Google's fast and efficient model",
-        context_window=1_000_000,
-        cost_per_1k_tokens={"input": 0.0001, "output": 0.0004},
-    ),
-    JudgeModel(
-        id="gemini-2.5-pro-preview-06-05",
-        name="Gemini 2.5 Pro",
-        provider="Google",
-        description="Google's most capable model with deep reasoning",
-        context_window=1_000_000,
-        cost_per_1k_tokens={"input": 0.00125, "output": 0.01},
-    ),
-    JudgeModel(
-        id="deepseek-chat",
-        name="DeepSeek V3",
-        provider="DeepSeek",
-        description="High-performance open-weight model",
-        context_window=64_000,
-        cost_per_1k_tokens={"input": 0.00027, "output": 0.0011},
-    ),
-    JudgeModel(
-        id="deepseek-reasoner",
-        name="DeepSeek R1",
-        provider="DeepSeek",
-        description="Reasoning-focused model with chain-of-thought",
-        context_window=64_000,
-        cost_per_1k_tokens={"input": 0.00055, "output": 0.0022},
+        id="liquid/lfm-2.5-1.2b-thinking:free",
+        name="LiquidAI: LFM2.5-1.2B-Thinking",
+        provider="OpenRouter",
+        description="LFM2.5-1.2B-Thinking is a lightweight reasoning-focused model optimized for agentic tasks, data extraction, and RAG—while still running comfortably on edge devices.",
+        context_window=32768,
+        cost_per_1k_tokens={"input": 0.0, "output": 0.0},
     ),
 ]
 

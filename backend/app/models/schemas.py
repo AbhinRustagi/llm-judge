@@ -70,7 +70,7 @@ class EvaluationResponse(BaseModel):
 
 class EvaluationRequest(BaseModel):
     criteria: list[Criterion]
-    judge_model: str = "gpt-4o"
+    judge_model: str = "openai/gpt-4o"
     global_threshold: float = Field(default=85, ge=0, le=100)
     domain: str = "general"
     enable_safety_checks: bool = True
